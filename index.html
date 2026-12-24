@@ -127,6 +127,12 @@ h1{font-family:Georgia,'Times New Roman',serif;font-weight:700;font-size:clamp(3
 footer{margin-top:26px;font-size:13px;color:#ffd9a8;letter-spacing:1px;opacity:.85}
 .hint{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);font-size:12px;color:rgba(255,244,226,.7);z-index:6;pointer-events:none;letter-spacing:1px;white-space:nowrap}
 
+.music{position:fixed;top:14px;right:14px;z-index:8;width:42px;height:42px;border-radius:50%;padding:0;
+  display:grid;place-items:center;font-size:18px;color:var(--gold-hot);cursor:pointer;
+  background:rgba(40,8,14,.55);border:1px solid rgba(242,207,133,.5);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.music:hover{background:rgba(120,20,36,.6)}
+
 /* ===== Điện thoại & màn hình nhỏ ===== */
 @media (max-width:600px){
   body{padding:64px 14px 24px;align-items:flex-start;overflow-y:auto;overflow-x:hidden}
@@ -163,6 +169,10 @@ footer{margin-top:26px;font-size:13px;color:#ffd9a8;letter-spacing:1px;opacity:.
 <canvas id="fx"></canvas>
 
 <div class="garland" id="garland"></div>
+
+<!-- Nhạc nền: đặt file music.mp3 cùng thư mục với index.html -->
+<audio id="bgm" src="music.mp3" loop preload="auto"></audio>
+<button class="music" id="music" aria-label="Bật/tắt nhạc" title="Bật/tắt nhạc">🔊</button>
 
 <main class="card" id="card">
   <div class="ornament" id="ornaments"></div>
@@ -535,6 +545,7 @@ function playLine(i, onDone) {
 function openGift() {
   if (busy) return;
   busy = true;
+  startMusic();
   gift.classList.remove('ready');
 
   // 1) Hộp rung lắc
@@ -574,12 +585,34 @@ gift.addEventListener('keydown', e => {
 
 // ---------- Tương tác khác ----------
 document.body.addEventListener('click', e => {
-  if (e.target.closest('.orn, .gift')) return;
+  if (e.target.closest('.orn, .gift, #music')) return;
   burst(e.clientX, e.clientY, 50);
 });
 window.addEventListener('keydown', e => {
   if (e.key.toLowerCase() === 'g') decoOn = !decoOn;
 });
+
+// ---------- Nhạc nền ----------
+const bgm = document.getElementById('bgm');
+const musicBtn = document.getElementById('music');
+bgm.volume = 0.45;
+let musicOn = true;
+let musicStarted = false;
+// Trình duyệt chỉ cho phát nhạc sau khi người dùng chạm, nên nhạc bắt đầu ở lần mở hộp quà đầu tiên
+function startMusic() {
+  if (!musicOn || musicStarted) return;
+  musicStarted = true;
+  bgm.play().catch(() => { musicStarted = false; });
+}
+musicBtn.addEventListener('click', e => {
+  e.stopPropagation();
+  musicOn = !musicOn;
+  musicBtn.textContent = musicOn ? '🔊' : '🔇';
+  if (musicOn) startMusic();
+  else { bgm.pause(); musicStarted = false; }
+});
+// Chưa có file mp3 thì ẩn nút nhạc
+bgm.addEventListener('error', () => { musicBtn.style.display = 'none'; });
 
 // ---------- Start ----------
 resize();
