@@ -11,7 +11,6 @@ html,body{height:100%}
 body{min-height:100vh;min-height:100dvh;font-family:'Segoe UI',system-ui,-apple-system,sans-serif;color:var(--cream);overflow:hidden;
   display:flex;align-items:center;justify-content:center;background:#2a0710;position:relative;padding:72px 12px 40px}
 
-/* Nền: đỏ rượu sống động hơn, có ánh vàng chuyển động */
 .aurora{position:fixed;inset:-20%;z-index:0;pointer-events:none;opacity:.8;filter:blur(60px);
   background:
     radial-gradient(ellipse 42% 32% at 18% 28%,rgba(230,60,75,.7),transparent 70%),
@@ -66,9 +65,10 @@ h1{font-family:Georgia,'Times New Roman',serif;font-weight:700;font-size:clamp(3
 .sub{color:#ffe7bf;letter-spacing:4px;text-transform:uppercase;font-size:12px;margin-bottom:22px;opacity:.9}
 
 /* ===== Sân khấu hộp quà ===== */
-.stage{display:grid;place-items:center;min-height:200px;margin-bottom:12px;position:relative}
+.stage{display:grid;place-items:center;min-height:200px;margin-bottom:12px;position:relative;overflow:hidden}
 .stage > *{grid-area:1/1}
-.rays{width:420px;height:420px;max-width:100%;border-radius:50%;pointer-events:none;
+/* Quầng sáng: kích thước theo tỷ lệ vuông, co theo màn hình */
+.rays{width:min(420px,90vw);aspect-ratio:1/1;height:auto;border-radius:50%;pointer-events:none;
   background:radial-gradient(circle,rgba(255,226,160,.22) 0%,rgba(255,200,120,.08) 45%,transparent 70%);
   opacity:0;transform:scale(.4);transition:opacity .8s ease,transform 1.2s cubic-bezier(.2,.8,.3,1)}
 .stage.revealed .rays{opacity:1;transform:scale(1)}
@@ -88,7 +88,6 @@ h1{font-family:Georgia,'Times New Roman',serif;font-weight:700;font-size:clamp(3
   60%{transform:rotate(6deg) translateX(2px)}
   75%{transform:rotate(-3deg)}
 }
-.gift:hover .base{transform:translateY(-2px)}
 .gift .base{position:absolute;left:10px;right:10px;bottom:0;height:82px;border-radius:9px;
   background:linear-gradient(135deg,#ff5a68,#a51d30);box-shadow:0 10px 26px rgba(0,0,0,.4),0 0 24px rgba(255,90,100,.35);transition:box-shadow .8s ease,transform .25s ease}
 .gift .base::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:14px;margin-left:-7px;background:linear-gradient(var(--gold-hot),var(--gold));box-shadow:inset 0 0 6px rgba(0,0,0,.2)}
@@ -103,6 +102,7 @@ h1{font-family:Georgia,'Times New Roman',serif;font-weight:700;font-size:clamp(3
 .gift.open .lid{transform:translateY(-110px) rotate(-30deg);opacity:0}
 .gift.open .bow{transform:translateY(-120px) rotate(-24deg) scale(1.3);opacity:0}
 .gift.open .base{box-shadow:0 0 100px 28px rgba(255,220,150,.9),0 10px 24px rgba(0,0,0,.4)}
+.gift:hover .base{transform:translateY(-2px)}
 
 .tap{position:absolute;left:50%;top:100%;transform:translateX(-50%);margin-top:6px;white-space:nowrap;
   font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--gold-hot);opacity:.9;transition:opacity .4s ease;pointer-events:none;text-shadow:0 0 10px rgba(255,200,120,.6)}
@@ -127,10 +127,16 @@ h1{font-family:Georgia,'Times New Roman',serif;font-weight:700;font-size:clamp(3
 footer{margin-top:26px;font-size:13px;color:#ffd9a8;letter-spacing:1px;opacity:.85}
 .hint{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);font-size:12px;color:rgba(255,244,226,.7);z-index:6;pointer-events:none;letter-spacing:1px;white-space:nowrap}
 
+.music{position:fixed;top:14px;right:14px;z-index:8;width:42px;height:42px;border-radius:50%;padding:0;
+  display:grid;place-items:center;font-size:18px;color:var(--gold-hot);cursor:pointer;
+  background:rgba(40,8,14,.55);border:1px solid rgba(242,207,133,.5);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.music:hover{background:rgba(120,20,36,.6)}
+
 /* ===== Điện thoại & màn hình nhỏ ===== */
 @media (max-width:600px){
-  body{padding:64px 14px 24px}
-  .card{padding:34px 20px 30px;border-radius:24px}
+  body{padding:64px 14px 24px;align-items:flex-start;overflow-y:auto;overflow-x:hidden}
+  .card{margin:auto 0;padding:34px 20px 30px;border-radius:24px}
   .ornament{gap:8px;height:52px;margin-bottom:2px}
   .orn{width:26px;height:26px}
   .orn::before{top:-10px;height:10px}
@@ -139,7 +145,7 @@ footer{margin-top:26px;font-size:13px;color:#ffd9a8;letter-spacing:1px;opacity:.
   .sub{font-size:11px;letter-spacing:3px;margin-bottom:12px}
   .stage{min-height:220px;margin-bottom:8px}
   .msg{font-size:17px;line-height:1.65}
-  .gift{width:128px;height:116px}
+  .gift{width:128px;height:116px;margin-top:-10px}
   footer{margin-top:18px}
   .hint{display:none}
   .glow{display:none}
@@ -163,6 +169,10 @@ footer{margin-top:26px;font-size:13px;color:#ffd9a8;letter-spacing:1px;opacity:.
 <canvas id="fx"></canvas>
 
 <div class="garland" id="garland"></div>
+
+<!-- Nhạc nền: đặt file music.mp3 cùng thư mục với index.html -->
+<audio id="bgm" src="music.mp3" loop preload="auto"></audio>
+<button class="music" id="music" aria-label="Bật/tắt nhạc" title="Bật/tắt nhạc">🔊</button>
 
 <main class="card" id="card">
   <div class="ornament" id="ornaments"></div>
@@ -535,6 +545,7 @@ function playLine(i, onDone) {
 function openGift() {
   if (busy) return;
   busy = true;
+  startMusic();
   gift.classList.remove('ready');
 
   // 1) Hộp rung lắc
@@ -574,12 +585,34 @@ gift.addEventListener('keydown', e => {
 
 // ---------- Tương tác khác ----------
 document.body.addEventListener('click', e => {
-  if (e.target.closest('.orn, .gift')) return;
+  if (e.target.closest('.orn, .gift, #music')) return;
   burst(e.clientX, e.clientY, 50);
 });
 window.addEventListener('keydown', e => {
   if (e.key.toLowerCase() === 'g') decoOn = !decoOn;
 });
+
+// ---------- Nhạc nền ----------
+const bgm = document.getElementById('bgm');
+const musicBtn = document.getElementById('music');
+bgm.volume = 0.45;
+let musicOn = true;
+let musicStarted = false;
+// Trình duyệt chỉ cho phát nhạc sau khi người dùng chạm, nên nhạc bắt đầu ở lần mở hộp quà đầu tiên
+function startMusic() {
+  if (!musicOn || musicStarted) return;
+  musicStarted = true;
+  bgm.play().catch(() => { musicStarted = false; });
+}
+musicBtn.addEventListener('click', e => {
+  e.stopPropagation();
+  musicOn = !musicOn;
+  musicBtn.textContent = musicOn ? '🔊' : '🔇';
+  if (musicOn) startMusic();
+  else { bgm.pause(); musicStarted = false; }
+});
+// Chưa có file mp3 thì ẩn nút nhạc
+bgm.addEventListener('error', () => { musicBtn.style.display = 'none'; });
 
 // ---------- Start ----------
 resize();
